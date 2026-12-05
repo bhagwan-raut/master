@@ -1,0 +1,17 @@
+target/
+.mvn/wrapper/maven-wrapper.jar
+*.log
+
+### IDE ###
+.idea/
+*.iml
+.vscode/
+.classpath
+.project
+.settings/
+.factorypath
+.apt_generated
+.sts4-cache/
+
+### Local secrets ###
+.env

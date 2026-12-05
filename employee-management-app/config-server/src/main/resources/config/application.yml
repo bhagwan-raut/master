@@ -1,0 +1,25 @@
+# ---------------------------------------------------------------
+# Shared settings: served by the config-server to EVERY service.
+# Service-specific files (e.g. api-gateway.yml) override these.
+# ---------------------------------------------------------------
+
+eureka:
+  client:
+    service-url:
+      # Where services register themselves. Overridden in Docker via EUREKA_URL.
+      defaultZone: ${EUREKA_URL:http://localhost:8761/eureka/}
+  instance:
+    prefer-ip-address: true
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always
+
+info:
+  app:
+    system: Employee Management System

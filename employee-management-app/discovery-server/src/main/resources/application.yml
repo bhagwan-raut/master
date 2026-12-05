@@ -1,0 +1,7 @@
+# Only the bootstrap settings live here. Everything else (port, Eureka
+# settings) comes from the config-server: config/discovery-server.yml
+spring:
+  application:
+    name: discovery-server
+  config:
+    import: "configserver:${CONFIG_SERVER_URL:http://localhost:8888}"

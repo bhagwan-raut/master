@@ -1,0 +1,26 @@
+server:
+  port: 8888
+
+spring:
+  application:
+    name: config-server
+  profiles:
+    # "native" = read config files from a folder instead of a remote git repo.
+    active: native
+  cloud:
+    config:
+      server:
+        native:
+          # Default: the /config folder packaged inside this service.
+          # Override with CONFIG_SEARCH_LOCATIONS, e.g. file:/config-repo/ in Docker
+          # (or switch to a git backend in production).
+          search-locations: ${CONFIG_SEARCH_LOCATIONS:classpath:/config}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: always

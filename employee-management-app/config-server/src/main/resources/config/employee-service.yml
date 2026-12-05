@@ -1,0 +1,4 @@
+server:
+  # Same port the app has always used. Clients should still call it through
+  # the gateway (/api/v1/employees), not on this port directly.
+  port: ${EMPLOYEE_SERVICE_PORT:8085}

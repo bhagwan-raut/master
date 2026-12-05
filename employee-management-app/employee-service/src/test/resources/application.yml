@@ -1,0 +1,11 @@
+# Tests run on their own: no config-server and no Eureka needed.
+spring:
+  application:
+    name: employee-service
+  cloud:
+    config:
+      enabled: false
+
+eureka:
+  client:
+    enabled: false

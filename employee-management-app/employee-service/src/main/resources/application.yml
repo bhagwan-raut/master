@@ -1,0 +1,7 @@
+# Only the bootstrap settings live here. Port and Eureka settings come from
+# the config-server: config/employee-service.yml (+ shared config/application.yml)
+spring:
+  application:
+    name: employee-service
+  config:
+    import: "configserver:${CONFIG_SERVER_URL:http://localhost:8888}"

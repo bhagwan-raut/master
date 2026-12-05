@@ -4,81 +4,64 @@ pipeline {
         jdk 'JDK21'
         maven 'Maven'
     }
+    parameters {
+        // Default is the main branch. Set to feature/microservices to test before merging.
+        string(name: 'BRANCH', defaultValue: 'employee-management-app', description: 'Git branch to build and deploy')
+    }
     environment {
-        DEPLOY_DIR = 'C:\\deploy'
-        APP_NAME   = 'employee-management-app.jar'
-        APP_PORT   = '8085'
-        BUILD_VER  = "1.0.${BUILD_NUMBER}"
+        PROJECT_DIR  = 'employee-management-app'
+        DEPLOY_DIR   = 'C:\\deploy\\ems'
+        GATEWAY_PORT = '9090'   // 8080 is used by Jenkins itself
+        BUILD_VER    = "1.0.${BUILD_NUMBER}"
     }
     stages {
         stage('Clone Code') {
             steps {
-                git branch: 'employee-management-app',
+                git branch: "${params.BRANCH}",
                     credentialsId: 'github-ssh',
                     url: 'git@github.com:bhagwan-raut/master.git'
             }
         }
         stage('Set Version') {
             steps {
-                dir('employee-management-app') {
-                    bat "mvn versions:set -DnewVersion=${BUILD_VER}"
+                dir("${PROJECT_DIR}") {
+                    // Sets the version on the parent and every module.
+                    bat "mvn -B versions:set -DnewVersion=${BUILD_VER} -DgenerateBackupPoms=false"
                 }
             }
         }
-        stage('Build JAR') {
+        stage('Build & Test') {
             steps {
-                dir('employee-management-app') {
-                    bat 'mvn clean package -DskipTests'
+                dir("${PROJECT_DIR}") {
+                    // One command compiles, tests and packages all services.
+                    bat 'mvn -B clean verify'
+                }
+            }
+            post {
+                always {
+                    junit allowEmptyResults: true, testResults: "${PROJECT_DIR}/**/target/surefire-reports/*.xml"
                 }
             }
         }
-        stage('Test') {
+        stage('Archive JARs') {
             steps {
-                dir('employee-management-app') {
-                    bat 'mvn test'
-                }
+                archiveArtifacts artifacts: "${PROJECT_DIR}/*/target/*.jar", fingerprint: true
             }
         }
-        stage('Stop Old App') {
+        stage('Stop Running Version') {
             steps {
-                bat '''
-                    echo --- killing any process on port 8085 ---
-                    for /L %%i in (1,1,10) do (
-                        set "FOUND="
-                        for /f "tokens=5" %%a in ('netstat -aon ^| findstr ":8085"') do (
-                            taskkill /PID %%a /F 2>nul
-                            set "FOUND=1"
-                        )
-                        if not defined FOUND goto :portclear
-                        timeout /t 2 /nobreak >nul
-                    )
-                    :portclear
-                    echo --- verifying port 8085 is free ---
-                    netstat -aon | findstr ":8085"
-                    timeout /t 3 /nobreak
-                    exit 0
-                '''
+                powershell "& '${PROJECT_DIR}\\scripts\\deploy.ps1' -Step stop -GatewayPort ${GATEWAY_PORT}"
             }
         }
-        stage('Deploy JAR') {
+        stage('Deploy JARs') {
             steps {
-                bat 'if not exist %DEPLOY_DIR% mkdir %DEPLOY_DIR%'
-                dir('employee-management-app') {
-                    bat '''
-                        echo --- jar files in target before copy ---
-                        dir target\\*.jar
-                        echo --- running copy (explicit filename) ---
-                        copy /Y target\\employee-management-app.jar %DEPLOY_DIR%\\%APP_NAME%
-                        echo --- result after copy ---
-                        dir %DEPLOY_DIR%\\%APP_NAME%
-                    '''
-                }
+                powershell "& '${PROJECT_DIR}\\scripts\\deploy.ps1' -Step copy -DeployDir '${DEPLOY_DIR}'"
             }
         }
-        stage('Start App') {
+        stage('Start Services') {
             steps {
-                bat 'start "" /B "C:\\Program Files\\Java\\jdk-21.0.11\\bin\\java.exe" -jar %DEPLOY_DIR%\\%APP_NAME% --server.port=%APP_PORT%'
-                echo "App version ${BUILD_VER} started at http://localhost:8085"
+                // Starts config -> discovery -> employee -> gateway, each after the previous is healthy.
+                powershell "& '${PROJECT_DIR}\\scripts\\deploy.ps1' -Step start -DeployDir '${DEPLOY_DIR}' -GatewayPort ${GATEWAY_PORT}"
             }
         }
         stage('Commit Build Number') {
@@ -94,7 +77,7 @@ pipeline {
                         echo ${BUILD_VER} > build-version.txt
                         git add build-version.txt
                         git commit -m "Jenkins Build - Version ${BUILD_VER}"
-                        git push https://%GIT_USER%:%GIT_TOKEN%@github.com/bhagwan-raut/master.git HEAD:employee-management-app
+                        git push https://%GIT_USER%:%GIT_TOKEN%@github.com/bhagwan-raut/master.git HEAD:${params.BRANCH}
                     """
                 }
             }
@@ -103,10 +86,11 @@ pipeline {
     post {
         success {
             echo "✅ Build ${BUILD_VER} Successful!"
-            echo "Access at: http://localhost:8085/api/employees"
+            echo "API (through the gateway): http://localhost:${GATEWAY_PORT}/api/v1/employees"
+            echo "Eureka dashboard:          http://localhost:8761"
         }
         failure {
-            echo "❌ Build ${BUILD_VER} Failed!"
+            echo "❌ Build ${BUILD_VER} Failed! Service logs: ${DEPLOY_DIR}\\logs"
         }
     }
 }

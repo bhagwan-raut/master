@@ -1,0 +1,7 @@
+# Only the bootstrap settings live here. Routes, CORS and port come from
+# the config-server: config/api-gateway.yml
+spring:
+  application:
+    name: api-gateway
+  config:
+    import: "configserver:${CONFIG_SERVER_URL:http://localhost:8888}"

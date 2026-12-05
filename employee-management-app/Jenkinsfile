@@ -60,8 +60,16 @@ pipeline {
         }
         stage('Start Services') {
             steps {
-                // Starts config -> discovery -> employee -> gateway, each after the previous is healthy.
-                powershell "& '${PROJECT_DIR}\\scripts\\deploy.ps1' -Step start -DeployDir '${DEPLOY_DIR}' -GatewayPort ${GATEWAY_PORT}"
+                // DB user/password come from the Jenkins credential 'ems-db' (never from git).
+                // The started services inherit DB_USERNAME / DB_PASSWORD as environment variables.
+                withCredentials([usernamePassword(
+                    credentialsId: 'ems-db',
+                    usernameVariable: 'DB_USERNAME',
+                    passwordVariable: 'DB_PASSWORD'
+                )]) {
+                    // Starts config -> discovery -> employee -> gateway, each after the previous is healthy.
+                    powershell "& '${PROJECT_DIR}\\scripts\\deploy.ps1' -Step start -DeployDir '${DEPLOY_DIR}' -GatewayPort ${GATEWAY_PORT}"
+                }
             }
         }
         stage('Commit Build Number') {

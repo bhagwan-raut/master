@@ -1,0 +1,6 @@
+# Only used with the "dev" profile (the default when running locally).
+spring:
+  flyway:
+    # Schema scripts + sample data (departments and employees).
+    # Other environments get the schema only.
+    locations: classpath:db/migration,classpath:db/seed

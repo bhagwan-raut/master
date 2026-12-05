@@ -1,7 +1,10 @@
-# Only the bootstrap settings live here. Port and Eureka settings come from
-# the config-server: config/employee-service.yml (+ shared config/application.yml)
+# Only the bootstrap settings live here. Port, database and Eureka settings
+# come from the config-server: config/employee-service.yml (+ -dev.yml)
 spring:
   application:
     name: employee-service
+  profiles:
+    # "dev" loads sample data. Set SPRING_PROFILES_ACTIVE=prod (or anything else) to skip it.
+    active: ${SPRING_PROFILES_ACTIVE:dev}
   config:
     import: "configserver:${CONFIG_SERVER_URL:http://localhost:8888}"

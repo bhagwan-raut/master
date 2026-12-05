@@ -1,4 +1,29 @@
 server:
-  # Same port the app has always used. Clients should still call it through
-  # the gateway (/api/v1/employees), not on this port directly.
+  # Clients should call this service through the gateway (/api/v1/employees),
+  # not on this port directly.
   port: ${EMPLOYEE_SERVICE_PORT:8085}
+
+spring:
+  datasource:
+    # Database per service: employee-service owns employee_db and nobody else uses it.
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/employee_db?createDatabaseIfNotExist=true&serverTimezone=UTC
+    # Credentials come ONLY from environment variables (never committed to git).
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    # Flyway owns the schema. Hibernate only checks that entities match the tables.
+    hibernate:
+      ddl-auto: validate
+    # Don't keep a DB session open while writing the HTTP response.
+    open-in-view: false
+  flyway:
+    locations: classpath:db/migration
+  data:
+    web:
+      pageable:
+        default-page-size: 10
+        max-page-size: 100
+
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html

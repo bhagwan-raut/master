@@ -1,0 +1,10 @@
+# Only the bootstrap settings live here. Port, database, JWT settings come
+# from the config-server: config/auth-service.yml (+ -dev.yml, + shared application.yml)
+spring:
+  application:
+    name: auth-service
+  profiles:
+    # "dev" loads the sample users. Set SPRING_PROFILES_ACTIVE to something else to skip them.
+    active: ${SPRING_PROFILES_ACTIVE:dev}
+  config:
+    import: "configserver:${CONFIG_SERVER_URL:http://localhost:8888}"

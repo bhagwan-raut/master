@@ -28,6 +28,12 @@
             <artifactId>spring-boot-starter-validation</artifactId>
         </dependency>
 
+        <!-- Who is calling (from gateway headers) + @PreAuthorize role checks -->
+        <dependency>
+            <groupId>com.bhagwan.ems</groupId>
+            <artifactId>common-security</artifactId>
+        </dependency>
+
         <!-- Database: JPA (Hibernate), MySQL driver, Flyway migrations -->
         <dependency>
             <groupId>org.springframework.boot</groupId>

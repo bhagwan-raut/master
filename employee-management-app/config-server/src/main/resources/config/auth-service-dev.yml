@@ -1,0 +1,4 @@
+# Only used with the "dev" profile: adds the sample login accounts.
+spring:
+  flyway:
+    locations: classpath:db/migration,classpath:db/seed

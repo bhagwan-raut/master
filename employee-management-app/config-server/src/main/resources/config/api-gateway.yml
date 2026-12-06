@@ -39,8 +39,15 @@ management:
   endpoints:
     web:
       exposure:
-        # "gateway" adds /actuator/gateway/routes, handy to see the routes.
+        # "gateway" adds /actuator/gateway/routes (needs a token, like every non-public path).
         include: health,info,gateway
   endpoint:
     gateway:
       access: read-only
+
+ems:
+  gateway:
+    # Max POST /api/v1/auth/login calls per client IP per window.
+    login-rate-limit:
+      max-attempts: 5
+      window: 1m

@@ -29,6 +29,8 @@
         <module>config-server</module>
         <module>discovery-server</module>
         <module>api-gateway</module>
+        <module>common-security</module>
+        <module>auth-service</module>
         <module>employee-service</module>
     </modules>
 
@@ -46,6 +48,12 @@
                 <version>${spring-cloud.version}</version>
                 <type>pom</type>
                 <scope>import</scope>
+            </dependency>
+            <!-- Shared library used by the business services -->
+            <dependency>
+                <groupId>com.bhagwan.ems</groupId>
+                <artifactId>common-security</artifactId>
+                <version>${project.version}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
